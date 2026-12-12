@@ -24,8 +24,12 @@ jobs:
           node-version: 20
       - name: Syntax check
         run: node --check vehicles3d.js
+      - name: Syntax check quality layer
+        run: node --check vehicles3d-quality.js
+      - name: Syntax check world integration
+        run: node --check world3d.js
       - name: Test upgraded 3D models
-        run: node --test vehicles3d.test.js
+        run: node --test vehicles3d.test.js vehicles3d-quality.test.js
 
   deploy:
     environment:
