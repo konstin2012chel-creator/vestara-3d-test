@@ -451,3 +451,81 @@
     var geo = wingGeometry(span, rootChord, tipChord, thick, sweep);
     var m = new T.Mesh(geo, material('paint', color)); m.position.set(x || 0, 0, z || 0); g.add(m); return m;
   }
+  function propeller(g, x, z, radius) {
+    var p = new T.Group(); p.position.set(x, 0, z); p.userData.keepDynamic = true; g.add(p);
+    cylinder(p, .13, .13, .22, 0x33383b, 0, 0, 0, 'x', 'steel', 24);
+    for (var i = 0; i < 2; i++) {
+      var blade = box(p, .10, .16, radius * 1.85, 0x25292b, 0, 0, 0, 'steel');
+      blade.rotation.x = i * PI / 2;
+    }
+    sphere(p, .16, .16, .16, 0x73797b, .12, 0, 0, 'chrome');
+    return p;
+  }
+  function plane(era, kind, color) {
+    era = era || 4; kind = kind || 'f';
+    var g = new T.Group(), c = color || 0x68765b, pr = null;
+    g.userData.era = era; g.userData.kind = kind; g.userData.quality = 'high-detail-procedural';
+    if (era === 1) {
+      /* 1914 canvas-and-wood biplane: two airfoil wings, interplane struts and wire bracing. */
+      var linen = 0xb8a47a, wood = 0x604a31;
+      cylinder(g, .28, .38, 6.0, c, -.05, 0, .72, 'x', 'paint', 40);
+      sphere(g, .29, .29, .29, 0x272b2d, 2.70, 0, .72, 'steel');
+      wing(g, 11.8, 1.75, 1.60, .20, .02, .12, .35, linen);
+      wing(g, 11.6, 1.72, 1.56, .20, .12, -.18, 1.48, linen);
+      wing(g, 2.8, .68, .48, .11, .0, -2.55, .72, c);
+      wing(g, 2.65, .66, .45, .10, .1, -2.70, 1.03, c);
+      for (var side = -1; side <= 1; side += 2) {
+        [-4.3, 4.3].forEach(function (yy) {
+          rod(g, [-.40, side * yy, .48], [.20, side * yy, 1.45], .035, wood, 'wood');
+          rod(g, [.75, side * yy, .48], [-.40, side * yy, 1.45], .035, wood, 'wood');
+          rod(g, [-.65, side * yy, .45], [.15, side * yy, 1.45], .012, 0x5c5143, 'steel');
+        });
+        for (var rib = 0; rib < 9; rib++) {
+          var yy2 = -5.2 + rib * 1.3;
+          rod(g, [-.68, yy2, .45], [.68, yy2, .45], .010, 0x917d59, 'wood');
+          rod(g, [-.68, yy2, 1.55], [.68, yy2, 1.55], .010, 0x917d59, 'wood');
+        }
+        rod(g, [-2.45, side * .25, .43], [-2.45, side * .25, .08], .035, 0x25292b, 'rubber');
+        cylinder(g, .16, .16, .12, 0x1c2022, -2.45, side * .28, .09, 'y', 'rubber', 24);
+      }
+      cylinder(g, .11, .11, .10, 0x202426, -2.80, 0, .13, 'y', 'rubber', 20);
+      /* Open cockpit rim, pilot seat, instrument coaming and landing gear. */
+      torus(g, .28, .035, 0x40382e, -.52, 0, 1.01, 'wood');
+      box(g, .38, .38, .16, 0x292725, -.53, 0, .90, 'interior');
+      box(g, .035, .47, .24, 0x25292c, .04, 0, .92, 'steel');
+      cylinder(g, .055, .055, .72, 0x25292b, -.12, 0, .36, 'y', 'steel', 16);
+      [-1, 1].forEach(function (s) {
+        cylinder(g, .18, .18, .09, 0x272b2d, -2.15, s * .28, .09, 'y', 'rubber', 20);
+        rod(g, [-2.15, s * .28, .13], [-1.25, s * .28, .42], .025, 0x383c3e, 'steel');
+      });
+      pr = propeller(g, 3.06, .72, 1.03);
+      g.userData.wingspan = 11.8;
+    } else if (era < 4) {
+      var bomber = kind === 'b', span = bomber ? 15.0 : 11.8, fuselage = bomber ? 9.6 : 8.1;
+      cylinder(g, .34, .43, fuselage, c, 0, 0, .78, 'x', 'paint', 48);
+      sphere(g, .35, .35, .35, c, fuselage / 2, 0, .78, 'paint');
+      sphere(g, .28, .28, .28, c, -fuselage / 2, 0, .78, 'paint');
+      wing(g, span, bomber ? 2.25 : 1.85, bomber ? 1.15 : 1.25, .30, bomber ? .65 : .42, -.20, .58, c);
+      wing(g, 3.0, .92, .58, .16, .0, -3.55, .88, c);
+      wing(g, 2.0, .86, .55, .14, .12, -3.78, 1.18, c);
+      /* Framed canopy with curved roof and cockpit interior. */
+      sphere(g, .55, .34, .38, 0x38596b, -.55, 0, 1.03, 'glass');
+      box(g, .04, .58, .40, 0x343b40, -.92, 0, 1.02, 'steel');
+      box(g, .04, .58, .40, 0x343b40, -.14, 0, 1.02, 'steel');
+      box(g, .16, .44, .12, 0x24282a, -.56, 0, .82, 'interior');
+      for (var s2 = -1; s2 <= 1; s2 += 2) {
+        rod(g, [-2.65, s2 * .25, .54], [-2.65, s2 * .25, .12], .038, 0x292d2f, 'rubber');
+        rod(g, [-2.65, s2 * .25, .12], [-1.75, s2 * .25, .12], .028, 0x34383b, 'steel');
+        rod(g, [-.25, s2 * 1.15, .58], [-.25, s2 * 1.15, .20], .025, 0x4b5051, 'steel');
+        cylinder(g, .16, .16, .12, 0x1c2022, -2.65, s2 * .25, .11, 'y', 'rubber', 24);
+      }
+      cylinder(g, .10, .10, .10, 0x202426, -3.60, 0, .15, 'y', 'rubber', 20);
+      if (bomber) {
+        [-4.5, 4.5].forEach(function (yy) {
+          cylinder(g, .36, .34, 1.40, 0x343a3e, .10, yy, .47, 'x', 'steel', 32);
+          sphere(g, .30, .30, .30, 0x252b2e, .1, yy, .47, 'rubber');
+          propeller(g, .85, .47, .62);
+        });
+      }
+      pr = propeller(g, fuselage / 2 + .12, .78, .95);
+      g.userData.wingspan = span;
