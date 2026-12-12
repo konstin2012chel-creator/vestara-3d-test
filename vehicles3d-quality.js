@@ -314,7 +314,41 @@
       var streamlined = era === 2 && style === 'streamliner';
       g.userData.kind = streamlined ? '1930s-diesel-streamliner' : 'steam-train';
       var paint = era === 1 ? 0x202326 : era === 2 ? 0x293238 : 0x282e31;
-      var loco = new T.Group(); g.add(loco);
+      if (streamlined) {
+        /* 1930s streamlined diesel train: a rounded power car, not a steam locomotive. */
+        var diesel = new T.Group(); g.add(diesel);
+        rounded(diesel, 8.6, 2.10, 1.28, .52, 0x334047, .10, 0, 1.28, 'paint');
+        sphere(diesel, .83, 1.02, .66, 0x334047, 4.12, 0, 1.28, 'paint');
+        box(diesel, .15, 2.06, .16, 0x20272a, 4.66, 0, .86, 'steel');
+        sphere(diesel, .16, .16, .12, 0xf6e8c2, 4.52, -.65, 1.05, 'lamp');
+        sphere(diesel, .16, .16, .12, 0xf6e8c2, 4.52, .65, 1.05, 'lamp');
+        /* Panoramic driver glazing and passenger windows. */
+        box(diesel, .06, 1.44, .54, 0x1b3444, 3.55, 0, 1.62, 'glass');
+        for (var ds = -1; ds <= 1; ds += 2) {
+          for (var dw = 0; dw < 6; dw++) {
+            var dx = -2.55 + dw * .88;
+            box(diesel, .58, .04, .42, 0x233d4b, dx, ds * 1.08, 1.53, 'glass');
+            box(diesel, .035, .05, .49, 0x9ca3a5, dx - .31, ds * 1.11, 1.53, 'chrome');
+            box(diesel, .035, .05, .49, 0x9ca3a5, dx + .31, ds * 1.11, 1.53, 'chrome');
+          }
+          box(diesel, 6.7, .05, .17, 0xb4b7b7, -.1, ds * 1.09, .88, 'chrome');
+        }
+        /* Engine casing, exhaust, underframe and two two-axle bogies. */
+        rounded(diesel, 5.6, 1.65, .38, .12, 0x252b2e, -.1, 0, .55, 'steel');
+        cylinder(diesel, .11, .11, .9, 0x24292c, -2.4, .58, 1.88, 'z', 'steel', 20);
+        for (var bogie = -1; bogie <= 1; bogie += 2) {
+          box(diesel, 1.48, 1.55, .20, 0x292f33, bogie * 2.65, 0, .52, 'steel');
+          for (var side = -1; side <= 1; side += 2) {
+            for (var axle = 0; axle < 2; axle++) {
+              wheels.push(animatedWheel(diesel, bogie * 2.65 + (axle ? .38 : -.38), side * .97, .35, .31, 'rail', wheels));
+            }
+          }
+        }
+        coach(g, -7.1, 2, color, false);
+        coach(g, -14.2, 2, color, false);
+      } else {
+        g.userData.kind = 'steam-train';
+        var loco = new T.Group(); g.add(loco);
       rounded(loco, 4.65, 2.02, .72, .22, paint, -.10, 0, .62, 'paint');
       /* Boiler and smoke box, correctly aligned along the locomotive's length. */
       cylinder(loco, .56, .56, 3.55, era === 1 ? 0x202326 : paint, .68, 0, 1.54, 'x', 'steel', 48);
@@ -360,6 +394,7 @@
       box(tender, .42, .16, .16, 0x303436, 1.18, 0, .56, 'steel');
       /* Historical passenger or wartime freight consists. */
       for (var car = 0; car < 3; car++) coach(g, -6.9 - car * 7.15, era, color, era === 3 && car === 2);
+      }
     } else {
       g.userData.kind = 'modern-electric-train';
       for (var car2 = 0; car2 < 5; car2++) {
