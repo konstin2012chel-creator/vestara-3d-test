@@ -584,19 +584,6 @@
       var fm = new T.Mesh(fin, material('paint', c)); fm.rotation.x = PI / 2; fm.position.set(-jetLength * .32, 0, .95); g.add(fm);
       g.userData.wingspan = jetSpan;
     }
-    g.userData.pr = pr;
-    mergeStatic(g);
-    return g;
-  }
-
-  /* Keep the established entry points and add the era argument as an optional extension. */
-  V.car = car;
-  V.train = train;
-  V.plane = plane;
-  V.qualityInfo = function () {
-    return { level: 'high-detail-procedural', rendererTarget: 'Three.js r149', materials: 'MeshStandardMaterial where available', externalAssetsRequired: false };
-  };
-})();
     } else {
       var transport = kind === 'c', jetLength = transport ? 14.5 : 10.2, jetSpan = transport ? 9.3 : 7.0;
       cylinder(g, transport ? .55 : .39, transport ? .66 : .48, jetLength, transport ? 0xdde1e3 : c, 0, 0, .92, 'x', 'paint', 48);
