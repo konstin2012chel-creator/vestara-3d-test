@@ -329,3 +329,59 @@
         rod(loco, [-1.35, s * .99, .66], [1.70, s * .99, .66], .035, 0x6e7477, 'steel');
         for (var riv = 0; riv < 17; riv++) sphere(loco, .024, .024, .024, 0x9b9c99, -1.0 + riv * .16, s * 1.015, 1.28, 'chrome');
       });
+      rounded(loco, 4.65, 2.02, .72, .22, paint, -.10, 0, .62, 'paint');
+      /* Boiler and smoke box, correctly aligned along the locomotive's length. */
+      cylinder(loco, .56, .56, 3.55, era === 1 ? 0x202326 : paint, .68, 0, 1.54, 'x', 'steel', 48);
+      cylinder(loco, .59, .54, .16, 0x141719, 2.48, 0, 1.54, 'x', 'steel', 48);
+      cylinder(loco, .18, .15, .78, 0x16191b, 1.82, 0, 2.28, 'z', 'steel', 32);
+      cylinder(loco, .23, .19, .12, 0x55595a, 1.82, 0, 2.72, 'z', 'chrome', 32);
+      /* Steam domes, sand box, handrails and external pipes. */
+      cylinder(loco, .25, .28, .38, 0x24282a, .32, 0, 2.10, 'z', 'steel', 28);
+      cylinder(loco, .17, .18, .28, 0x252a2c, -.35, 0, 2.04, 'z', 'steel', 24);
+      [-1, 1].forEach(function (s) {
+        rod(loco, [-1.4, s * .99, 1.18], [1.65, s * .99, 1.18], .022, 0x9a9b97, 'chrome');
+        rod(loco, [-1.35, s * .99, .66], [1.70, s * .99, .66], .035, 0x6e7477, 'steel');
+        for (var riv = 0; riv < 17; riv++) sphere(loco, .024, .024, .024, 0x9b9c99, -1.0 + riv * .16, s * 1.015, 1.28, 'chrome');
+      });
+      /* Driver cab, roof, glazed windows, control desk, front lamps and cowcatcher. */
+      rounded(loco, 1.5, 1.96, 1.52, .12, paint, -1.72, 0, 1.30, 'paint');
+      box(loco, 1.62, 2.05, .12, 0x171a1c, -1.72, 0, 2.13, 'steel');
+      [-1, 1].forEach(function (s) {
+        box(loco, .72, .035, .72, 0x203746, -1.75, s * .995, 1.57, 'glass');
+        box(loco, .035, .05, .82, 0x8a8b86, -2.13, s * 1.02, 1.57, 'chrome');
+        box(loco, .035, .05, .82, 0x8a8b86, -1.37, s * 1.02, 1.57, 'chrome');
+        rod(loco, [-2.28, s * 1.0, 2.19], [-1.16, s * 1.0, 2.19], .028, 0x8d8e8d, 'chrome');
+      });
+      box(loco, .22, 1.0, .12, 0x34383a, -2.50, 0, .70, 'steel');
+      sphere(loco, .15, .15, .15, 0xffdf9a, 2.54, 0, 1.66, 'lamp');
+      box(loco, .30, 1.95, .15, 0x24282a, 2.72, 0, .44, 'steel', 0, 0, -.20);
+      /* Large spoked driving wheels, smaller leading/trailing wheels and valve gear. */
+      [-1, 1].forEach(function (s) {
+        [1.20, .02, -1.12].forEach(function (xx, idx) {
+          wheels.push(animatedWheel(loco, xx, s * 1.04, .53, idx === 1 ? .48 : .43, 'spoked', wheels));
+        });
+        rod(loco, [-1.12, s * 1.08, .53], [1.20, s * 1.08, .53], .035, 0x96999a, 'chrome');
+        rod(loco, [.02, s * 1.10, .53], [1.20, s * 1.10, .93], .022, 0x777b7e, 'steel');
+      });
+      /* Tender with coal load for steam variants. */
+      var tender = new T.Group(); tender.position.x = -3.55; g.add(tender);
+      rounded(tender, 2.25, 1.95, .95, .16, 0x272b2d, 0, 0, .75, 'paint');
+      box(tender, 1.55, 1.35, .50, 0x181a1b, -.18, 0, 1.45, 'rubber');
+      for (var coal = 0; coal < 9; coal++) sphere(tender, .24, .19, .18, coal % 2 ? 0x252728 : 0x343637, -.70 + (coal % 3) * .48, ((coal / 3) | 0) * .27 - .27, 1.73 + (coal % 2) * .08, 'steel');
+      [-1, 1].forEach(function (s) {
+        [-.72, .72].forEach(function (xx) { wheels.push(animatedWheel(tender, xx, s * .98, .46, .34, 'rail', wheels)); });
+      });
+      box(tender, .42, .16, .16, 0x303436, 1.18, 0, .56, 'steel');
+      /* Historical passenger or wartime freight consists. */
+      for (var car = 0; car < 3; car++) coach(g, -6.9 - car * 7.15, era, color, era === 3 && car === 2);
+    } else {
+      g.userData.kind = 'modern-electric-train';
+      for (var car2 = 0; car2 < 5; car2++) {
+        var unit = new T.Group(); unit.position.x = -car2 * 8.45; g.add(unit);
+        var lead = car2 === 0;
+        var bodyColor = lead ? 0xe6e9eb : 0xdde1e3;
+        rounded(unit, lead ? 8.7 : 8.0, 2.18, 1.28, .48, bodyColor, 0, 0, 1.42, 'paint');
+        rounded(unit, lead ? 8.25 : 7.7, 2.08, .10, .16, 0x252b30, 0, 0, .78, 'steel');
+        addRoof(unit, lead ? 8.25 : 7.75, 2.05, .36, 0, 0, 0xcbd1d4, 'paint');
+        [-1, 1].forEach(function (s) {
+          box(unit, lead ? 5.2 : 5.4, .04, .47, 0x183247, -.05, s * 1.105, 1.62, 'glass');
