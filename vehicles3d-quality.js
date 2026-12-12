@@ -6,7 +6,7 @@
   var T = window.THREE, V = window.V3D;
   if (!T || !V) return;
 
-  var PI = Math.PI, MAT = Object.create(null), TEX = Object.create(null);
+  var PI = Math.PI, MAT = Object.create(null), TEX = Object.create(null), MODEL_CACHE = Object.create(null);
   function microTexture(kind, normal) {
     var key = kind + (normal ? ':normal' : ':rough');
     if (TEX[key]) return TEX[key];
@@ -143,7 +143,7 @@
   }
   function animatedWheel(root, x, y, z, r, style, list) {
     var w = new T.Group();
-    w.position.set(x, y, z); w.userData.keepDynamic = true; root.add(w);
+    w.position.set(x, y, z); w.userData.keepDynamic = true; w.userData.animationRole = 'wheel'; root.add(w);
     torus(w, r * .78, r * .22, 0x17191b, 0, 0, 0, 'rubber');
     torus(w, r * .60, r * .035, 0x34383b, 0, 0, 0, 'rubber');
     cylinder(w, r * .55, r * .55, .16, style === 'modern' ? 0x9da7ad : 0x6d6960, 0, 0, 0, 'y', 'metal', 32);
@@ -168,9 +168,45 @@
     }
     mergeStatic(w); return w;
   }
+  function cloneModel(template) {
+    var originals = [], refs = [], clones = [], lookup = Object.create(null);
+    template.traverse(function (node) {
+      originals.push(node);
+      var meta = {
+        hasWh: Object.prototype.hasOwnProperty.call(node.userData, 'wh'),
+        wh: node.userData.wh,
+        hasPr: Object.prototype.hasOwnProperty.call(node.userData, 'pr'),
+        pr: node.userData.pr
+      };
+      refs.push(meta);
+      if (meta.hasWh) node.userData.wh = [];
+      if (meta.hasPr) node.userData.pr = null;
+    });
+    var copy;
+    try {
+      copy = template.clone(true);
+    } finally {
+      originals.forEach(function (node, i) {
+        if (refs[i].hasWh) node.userData.wh = refs[i].wh;
+        if (refs[i].hasPr) node.userData.pr = refs[i].pr;
+      });
+    }
+    copy.traverse(function (node) { clones.push(node); });
+    for (var i = 0; i < originals.length; i++) lookup[originals[i].uuid] = clones[i];
+    for (var j = 0; j < originals.length; j++) {
+      var meta = refs[j], cloneNode = clones[j];
+      if (meta.hasWh) {
+        cloneNode.userData.wh = (meta.wh || []).map(function (item) { return item && lookup[item.uuid]; }).filter(Boolean);
+      }
+      if (meta.hasPr) cloneNode.userData.pr = meta.pr && lookup[meta.pr.uuid] || null;
+    }
+    return copy;
+  }
   function car(color, era) {
     era = era || 4;
-    var g = new T.Group(), wheels = [], paint = color || 0x4c5961;
+    var paint = color || 0x4c5961, cacheKey = 'car|' + era + '|' + paint;
+    if (MODEL_CACHE[cacheKey]) return cloneModel(MODEL_CACHE[cacheKey]);
+    var g = new T.Group(), wheels = [];
     var historic = era === 2, military = era === 3, modern = era === 4;
     var length = historic ? 2.72 : military ? 2.9 : 2.55;
     var width = historic ? 1.22 : 1.30;
@@ -249,7 +285,8 @@
     g.userData.kind = historic ? '1930s-saloon' : military ? '1945-utility-car' : 'modern-road-car';
     g.userData.quality = 'high-detail-procedural';
     mergeStatic(g);
-    return g;
+    MODEL_CACHE[cacheKey] = g;
+    return cloneModel(g);
   }
 
   function addRoof(g, len, width, rise, x, z, color, kind) {
@@ -308,6 +345,8 @@
   }
   function train(era, color, style) {
     era = era || 1;
+    var cacheKey = 'train|' + era + '|' + (color || 0) + '|' + (style || '');
+    if (MODEL_CACHE[cacheKey]) return cloneModel(MODEL_CACHE[cacheKey]);
     var g = new T.Group(), wheels = [];
     g.userData.wh = wheels; g.userData.era = era;
     if (era < 4) {
@@ -436,7 +475,8 @@
     g.userData.wh = wheels;
     g.userData.quality = 'high-detail-procedural';
     mergeStatic(g);
-    return g;
+    MODEL_CACHE[cacheKey] = g;
+    return cloneModel(g);
   }
 
   function wingGeometry(span, rootChord, tipChord, thickness, sweep) {
@@ -473,7 +513,7 @@
     var m = new T.Mesh(geo, material('paint', color)); m.position.set(x || 0, 0, z || 0); g.add(m); return m;
   }
   function propeller(g, x, z, radius) {
-    var p = new T.Group(); p.position.set(x, 0, z); p.userData.keepDynamic = true; g.add(p);
+    var p = new T.Group(); p.position.set(x, 0, z); p.userData.keepDynamic = true; p.userData.animationRole = 'propeller'; g.add(p);
     cylinder(p, .13, .13, .22, 0x33383b, 0, 0, 0, 'x', 'steel', 24);
     for (var i = 0; i < 2; i++) {
       var blade = box(p, .10, .16, radius * 1.85, 0x25292b, 0, 0, 0, 'steel');
@@ -484,7 +524,9 @@
   }
   function plane(era, kind, color) {
     era = era || 4; kind = kind || 'f';
-    var g = new T.Group(), c = color || 0x68765b, pr = null;
+    var c = color || 0x68765b, cacheKey = 'plane|' + era + '|' + kind + '|' + c;
+    if (MODEL_CACHE[cacheKey]) return cloneModel(MODEL_CACHE[cacheKey]);
+    var g = new T.Group(), pr = null;
     g.userData.era = era; g.userData.kind = kind; g.userData.quality = 'high-detail-procedural';
     if (era === 1) {
       /* 1914 canvas-and-wood biplane: two airfoil wings, interplane struts and wire bracing. */
@@ -586,7 +628,8 @@
     }
     g.userData.pr = pr;
     mergeStatic(g);
-    return g;
+    MODEL_CACHE[cacheKey] = g;
+    return cloneModel(g);
   }
 
   /* Keep the established entry points and add the era argument as an optional extension. */
