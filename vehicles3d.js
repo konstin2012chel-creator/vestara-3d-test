@@ -32,12 +32,12 @@ function cone(r,h){return new T.ConeGeometry(r,h,24);}
 /* ---------- high-detail surface kit: metallic paint, glass, rubber, steel ---------- */
 var MAT={};
 function pm(name,color,opts){
- var k=name+'|'+color;
+ var k=name+'|'+color+'|'+(opts?JSON.stringify(opts):'');
  if(!MAT[k])MAT[k]=new T.MeshPhongMaterial({color:color,specular:opts&&opts.specular!==undefined?opts.specular:0x55585c,shininess:opts&&opts.shine!==undefined?opts.shine:48,transparent:!!(opts&&opts.transparent),opacity:opts&&opts.opacity!==undefined?opts.opacity:1,side:T.DoubleSide});
  return MAT[k];
 }
 function detailBox(g,w,h,d,c,x,y,z,matName){
- var m=new T.Mesh(new T.BoxGeometry(w,h,d),pm(matName||'paint',c));
+ var m=new T.Mesh(new T.BoxGeometry(w,h,d),pm(matName||'paint',c,matName==='glass'?{transparent:true,opacity:.76,shine:110,specular:0xffffff}:undefined));
  m.position.set(x,y,z);g.add(m);return m;
 }
 function detailCyl(g,r1,r2,len,c,x,y,z,axis,segments,matName){
