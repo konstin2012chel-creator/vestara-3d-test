@@ -58,6 +58,7 @@
     MAT[key] = T.MeshStandardMaterial
       ? new T.MeshStandardMaterial(p)
       : new T.MeshPhongMaterial({ color: color, specular: kind === 'metal' || kind === 'chrome' ? 0x777777 : 0x282828, shininess: kind === 'chrome' ? 110 : 36, normalMap: p.normalMap, transparent: !!p.transparent, opacity: p.opacity === undefined ? 1 : p.opacity, side: p.side });
+    MAT[key].name = kind;
     return MAT[key];
   }
   function box(g, w, d, h, c, x, y, z, kind, rx, ry, rz) {
@@ -143,10 +144,18 @@
   }
   function animatedWheel(root, x, y, z, r, style, list) {
     var w = new T.Group();
-    w.position.set(x, y, z); w.userData.keepDynamic = true; w.userData.animationRole = 'wheel'; root.add(w);
-    torus(w, r * .78, r * .22, 0x17191b, 0, 0, 0, 'rubber');
-    torus(w, r * .60, r * .035, 0x34383b, 0, 0, 0, 'rubber');
-    cylinder(w, r * .55, r * .55, .16, style === 'modern' ? 0x9da7ad : 0x6d6960, 0, 0, 0, 'y', 'metal', 32);
+    var steelWheel = style === 'rail' || style === 'spoked';
+    w.position.set(x, y, z); w.userData.keepDynamic = true; w.userData.animationRole = 'wheel'; w.userData.wheelMaterial = steelWheel ? 'steel' : 'rubber'; root.add(w);
+    if (steelWheel) {
+      /* Railway wheels are solid steel with a pronounced flange, never rubber tyres. */
+      torus(w, r * .83, r * .14, 0x4b5053, 0, 0, 0, 'steel');
+      torus(w, r * .93, r * .065, 0x72787a, 0, 0, 0, 'steel');
+      cylinder(w, r * .68, r * .68, .16, 0x555b5e, 0, 0, 0, 'y', 'steel', 40);
+    } else {
+      torus(w, r * .78, r * .22, 0x17191b, 0, 0, 0, 'rubber');
+      torus(w, r * .60, r * .035, 0x34383b, 0, 0, 0, 'rubber');
+      cylinder(w, r * .55, r * .55, .16, style === 'modern' ? 0x9da7ad : 0x6d6960, 0, 0, 0, 'y', 'metal', 32);
+    }
     cylinder(w, r * .22, r * .22, .19, 0x252a2d, 0, 0, 0, 'y', 'chrome', 24);
     var spokes = style === 'spoked' ? 10 : 8, i, a;
     for (i = 0; i < spokes; i++) {
@@ -157,7 +166,7 @@
       a = i * PI / 4;
       sphere(w, .018, .018, .018, 0xc3c5c6, Math.cos(a) * r * .37, .105, Math.sin(a) * r * .37, 'chrome');
     }
-    if (r > .22) {
+    if (r > .22 && !steelWheel) {
       var treadMat = material('rubber', 0x242628);
       for (i = 0; i < 24; i++) {
         a = i * PI * 2 / 24;
@@ -459,7 +468,7 @@
         for (var bog = -1; bog <= 1; bog += 2) {
           box(unit, 1.45, 1.70, .22, 0x32383d, bog * 2.55, 0, .61, 'steel');
           [-1, 1].forEach(function (s) {
-            for (var ax = 0; ax < 2; ax++) wheels.push(animatedWheel(unit, bog * 2.55 + (ax ? .43 : -.43), s * .98, .37, .31, 'modern', wheels));
+            for (var ax = 0; ax < 2; ax++) wheels.push(animatedWheel(unit, bog * 2.55 + (ax ? .43 : -.43), s * .98, .37, .31, 'rail', wheels));
           });
         }
         /* Roof equipment and pantograph. */
