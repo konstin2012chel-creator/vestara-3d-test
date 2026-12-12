@@ -329,20 +329,6 @@
         rod(loco, [-1.35, s * .99, .66], [1.70, s * .99, .66], .035, 0x6e7477, 'steel');
         for (var riv = 0; riv < 17; riv++) sphere(loco, .024, .024, .024, 0x9b9c99, -1.0 + riv * .16, s * 1.015, 1.28, 'chrome');
       });
-      rounded(loco, 4.65, 2.02, .72, .22, paint, -.10, 0, .62, 'paint');
-      /* Boiler and smoke box, correctly aligned along the locomotive's length. */
-      cylinder(loco, .56, .56, 3.55, era === 1 ? 0x202326 : paint, .68, 0, 1.54, 'x', 'steel', 48);
-      cylinder(loco, .59, .54, .16, 0x141719, 2.48, 0, 1.54, 'x', 'steel', 48);
-      cylinder(loco, .18, .15, .78, 0x16191b, 1.82, 0, 2.28, 'z', 'steel', 32);
-      cylinder(loco, .23, .19, .12, 0x55595a, 1.82, 0, 2.72, 'z', 'chrome', 32);
-      /* Steam domes, sand box, handrails and external pipes. */
-      cylinder(loco, .25, .28, .38, 0x24282a, .32, 0, 2.10, 'z', 'steel', 28);
-      cylinder(loco, .17, .18, .28, 0x252a2c, -.35, 0, 2.04, 'z', 'steel', 24);
-      [-1, 1].forEach(function (s) {
-        rod(loco, [-1.4, s * .99, 1.18], [1.65, s * .99, 1.18], .022, 0x9a9b97, 'chrome');
-        rod(loco, [-1.35, s * .99, .66], [1.70, s * .99, .66], .035, 0x6e7477, 'steel');
-        for (var riv = 0; riv < 17; riv++) sphere(loco, .024, .024, .024, 0x9b9c99, -1.0 + riv * .16, s * 1.015, 1.28, 'chrome');
-      });
       /* Driver cab, roof, glazed windows, control desk, front lamps and cowcatcher. */
       rounded(loco, 1.5, 1.96, 1.52, .12, paint, -1.72, 0, 1.30, 'paint');
       box(loco, 1.62, 2.05, .12, 0x171a1c, -1.72, 0, 2.13, 'steel');
@@ -385,7 +371,7 @@
         addRoof(unit, lead ? 8.25 : 7.75, 2.05, .36, 0, 0, 0xcbd1d4, 'paint');
         [-1, 1].forEach(function (s) {
           box(unit, lead ? 5.2 : 5.4, .04, .47, 0x183247, -.05, s * 1.105, 1.62, 'glass');
-62, 'chrome');
+          for (var w = 0; w < 7; w++) box(unit, .032, .05, .51, 0x7f8e98, -2.60 + w * .84, s * 1.13, 1.62, 'chrome');
           box(unit, .85, .045, .74, 0xb7c0c5, lead ? 2.95 : -3.1, s * 1.12, 1.48, 'paint');
           box(unit, .68, .035, .92, 0x9faeb5, lead ? -3.0 : 3.1, s * 1.12, 1.45, 'paint');
           box(unit, .06, .06, .86, 0x424a50, lead ? -3.0 : 3.1, s * 1.16, 1.45, 'steel');
