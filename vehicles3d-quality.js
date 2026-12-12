@@ -237,3 +237,95 @@
     /* Underside exhaust, fuel cap, wheel arches and four independently rotating wheels. */
     cylinder(g, .035, .035, .55, 0x4d5355, -.90, .51, .34, 'x', 'steel', 12);
     sphere(g, .045, .035, .025, 0xaaa18d, -.78, .54, .81, 'chrome');
+    var wx = historic ? .83 : .87, wz = .40, wr = military ? .31 : .30;
+    [-1, 1].forEach(function (s) {
+      torus(g, wr * 1.02, .055, paint, wx, s * .655, wz, 'paint', PI);
+      torus(g, wr * 1.02, .055, paint, -wx, s * .655, wz, 'paint', PI);
+      wheels.push(animatedWheel(g, wx, s * .61, wz, wr, historic ? 'spoked' : modern ? 'modern' : 'classic', wheels));
+      wheels.push(animatedWheel(g, -wx, s * .61, wz, wr, historic ? 'spoked' : modern ? 'modern' : 'classic', wheels));
+    });
+    g.userData.wh = wheels;
+    g.userData.era = era;
+    g.userData.kind = historic ? '1930s-saloon' : military ? '1945-utility-car' : 'modern-road-car';
+    g.userData.quality = 'high-detail-procedural';
+    mergeStatic(g);
+    return g;
+  }
+
+  function addRoof(g, len, width, rise, x, z, color, kind) {
+    var geo = new T.CylinderGeometry(1, 1, len, 32, 1, true, 0, PI);
+    var m = new T.Mesh(geo, material(kind || 'paint', color));
+    m.scale.set(width / 2, 1, rise);
+    m.rotation.z = -PI / 2; m.position.set(x, 0, z); g.add(m);
+    return m;
+  }
+  function coach(g, x, era, color, freight) {
+    var unit = new T.Group(); unit.position.x = x; g.add(unit);
+    var base = freight ? 0x4d5548 : era === 1 ? 0x76513a : era === 2 ? 0x3f4b52 : 0x545b5e;
+    rounded(unit, freight ? 7.0 : 6.4, 2.12, freight ? .84 : 1.22, .22, freight ? base : color || base, 0, 0, 1.15, 'paint');
+    box(unit, 6.0, 2.2, .15, 0x272b2e, 0, 0, .54, 'steel');
+    if (freight) {
+      box(unit, 6.1, .10, .78, base, 0, .98, 1.65, 'paint');
+      box(unit, 6.1, .10, .78, base, 0, -.98, 1.65, 'paint');
+      for (var n = 0; n < 6; n++) {
+        var bx0 = -2.35 + n * .94, crate = n % 2 ? 0x75634a : 0x635844;
+        rounded(unit, .78, .72, .62, .06, crate, bx0, 0, 1.90, 'wood');
+        box(unit, .78, .025, .035, 0x342f28, bx0, -.37, 1.90, 'wood');
+        box(unit, .78, .025, .035, 0x342f28, bx0, .37, 1.90, 'wood');
+        box(unit, .025, .74, .035, 0x342f28, bx0, 0, 2.12, 'wood');
+      }
+    } else {
+      addRoof(unit, 6.55, 2.16, .40, 0, 0, era === 1 ? 0x242321 : 0x303438, 'paint');
+      [-1, 1].forEach(function (s) {
+        for (var i = 0; i < 7; i++) {
+          var xx = -2.65 + i * .88;
+          box(unit, .58, .035, .42, era === 1 ? 0x283c48 : 0x283b49, xx, s * 1.075, 1.44, 'glass');
+          box(unit, .035, .045, .48, era === 1 ? 0x9b8b73 : 0x7d858a, xx - .31, s * 1.10, 1.44, 'chrome');
+          box(unit, .035, .045, .48, era === 1 ? 0x9b8b73 : 0x7d858a, xx + .31, s * 1.10, 1.44, 'chrome');
+        }
+        box(unit, .88, .04, .72, 0x373c40, -2.7, s * 1.07, 1.1, 'paint');
+        box(unit, .88, .04, .72, 0x373c40, 2.7, s * 1.07, 1.1, 'paint');
+      });
+      for (var seat = 0; seat < 4; seat++) {
+        box(unit, .52, .48, .48, 0x4c4942, -2.2 + seat * 1.35, 0, 1.12, 'fabric');
+      }
+    }
+    /* Bogies, axles, wheel pairs, coupler and steps. */
+    var wh = [];
+    [-2.25, 2.25].forEach(function (ax) {
+      box(unit, 1.15, 1.45, .18, 0x292d30, ax, 0, .47, 'steel');
+      [-1, 1].forEach(function (s) {
+        for (var k = 0; k < 2; k++) wh.push(animatedWheel(unit, ax + (k ? .32 : -.32), s * .93, .38, .32, 'rail', wh));
+      });
+    });
+    box(unit, .42, .16, .16, 0x292d30, 3.37, 0, .52, 'steel');
+    box(unit, .42, .16, .16, 0x292d30, -3.37, 0, .52, 'steel');
+    box(unit, .42, .82, .18, 0x34383a, 0, 0, .43, 'steel');
+    unit.userData.kind = freight ? 'historical-freight-wagon' : 'historical-passenger-coach';
+    unit.userData.wh = wh;
+    Array.prototype.push.apply(g.userData.wh, wh);
+    return unit;
+  }
+  function train(era, color, style) {
+    era = era || 1;
+    var g = new T.Group(), wheels = [];
+    g.userData.wh = wheels; g.userData.era = era;
+    if (era < 4) {
+      var streamlined = era === 2 && style === 'streamliner';
+      g.userData.kind = streamlined ? '1930s-diesel-streamliner' : 'steam-train';
+      var paint = era === 1 ? 0x202326 : era === 2 ? 0x293238 : 0x282e31;
+      var loco = new T.Group(); g.add(loco);
+      rounded(loco, 4.65, 2.02, .72, .22, paint, -.10, 0, .62, 'paint');
+      /* Boiler and smoke box, correctly aligned along the locomotive's length. */
+      cylinder(loco, .56, .56, 3.55, era === 1 ? 0x202326 : paint, .68, 0, 1.54, 'x', 'steel', 48);
+      cylinder(loco, .59, .54, .16, 0x141719, 2.48, 0, 1.54, 'x', 'steel', 48);
+      cylinder(loco, .18, .15, .78, 0x16191b, 1.82, 0, 2.28, 'z', 'steel', 32);
+      cylinder(loco, .23, .19, .12, 0x55595a, 1.82, 0, 2.72, 'z', 'chrome', 32);
+      /* Steam domes, sand box, handrails and external pipes. */
+      cylinder(loco, .25, .28, .38, 0x24282a, .32, 0, 2.10, 'z', 'steel', 28);
+      cylinder(loco, .17, .18, .28, 0x252a2c, -.35, 0, 2.04, 'z', 'steel', 24);
+      [-1, 1].forEach(function (s) {
+        rod(loco, [-1.4, s * .99, 1.18], [1.65, s * .99, 1.18], .022, 0x9a9b97, 'chrome');
+        rod(loco, [-1.35, s * .99, .66], [1.70, s * .99, .66], .035, 0x6e7477, 'steel');
+        for (var riv = 0; riv < 17; riv++) sphere(loco, .024, .024, .024, 0x9b9c99, -1.0 + riv * .16, s * 1.015, 1.28, 'chrome');
+      });
