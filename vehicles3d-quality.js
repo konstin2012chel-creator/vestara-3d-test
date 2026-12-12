@@ -385,3 +385,69 @@
         addRoof(unit, lead ? 8.25 : 7.75, 2.05, .36, 0, 0, 0xcbd1d4, 'paint');
         [-1, 1].forEach(function (s) {
           box(unit, lead ? 5.2 : 5.4, .04, .47, 0x183247, -.05, s * 1.105, 1.62, 'glass');
+62, 'chrome');
+          box(unit, .85, .045, .74, 0xb7c0c5, lead ? 2.95 : -3.1, s * 1.12, 1.48, 'paint');
+          box(unit, .68, .035, .92, 0x9faeb5, lead ? -3.0 : 3.1, s * 1.12, 1.45, 'paint');
+          box(unit, .06, .06, .86, 0x424a50, lead ? -3.0 : 3.1, s * 1.16, 1.45, 'steel');
+        });
+        if (lead) {
+          sphere(unit, .10, .18, .12, 0xfaf0d4, 4.34, -.62, 1.40, 'lamp');
+          sphere(unit, .10, .18, .12, 0xfaf0d4, 4.34, .62, 1.40, 'lamp');
+          box(unit, .075, 1.45, .10, 0x20272c, 4.33, 0, 1.02, 'rubber');
+        }
+        /* Underfloor bogies, suspension blocks, brake discs and wheel sets. */
+        for (var bog = -1; bog <= 1; bog += 2) {
+          box(unit, 1.45, 1.70, .22, 0x32383d, bog * 2.55, 0, .61, 'steel');
+          [-1, 1].forEach(function (s) {
+            for (var ax = 0; ax < 2; ax++) wheels.push(animatedWheel(unit, bog * 2.55 + (ax ? .43 : -.43), s * .98, .37, .31, 'modern', wheels));
+          });
+        }
+        /* Roof equipment and pantograph. */
+        if (car2 === 1 || car2 === 3) {
+          box(unit, 1.12, .65, .15, 0x454d52, -.65, 0, 2.10, 'steel');
+          rod(unit, [-1.1, 0, 2.18], [-.65, 0, 2.78], .035, 0x9ba5a9, 'chrome');
+          rod(unit, [-.65, 0, 2.78], [-.2, 0, 2.18], .035, 0x9ba5a9, 'chrome');
+          rod(unit, [-1.14, 0, 2.80], [-.16, 0, 2.80], .028, 0x9ba5a9, 'chrome');
+        }
+        unit.userData.kind = 'modern-electric-railcar';
+      }
+    }
+    g.userData.wh = wheels;
+    g.userData.quality = 'high-detail-procedural';
+    mergeStatic(g);
+    return g;
+  }
+
+  function wingGeometry(span, rootChord, tipChord, thickness, sweep) {
+    var spanSteps = 18, chordSteps = 14, positions = [], uvs = [], indices = [];
+    for (var side = 0; side < 2; side++) {
+      var offset = positions.length / 3;
+      for (var j = 0; j <= spanSteps; j++) {
+        var fy = j / spanSteps, y = (fy - .5) * span, t = Math.abs(fy - .5) * 2;
+        var chord = rootChord + (tipChord - rootChord) * t;
+        var lead = sweep * t;
+        for (var i = 0; i <= chordSteps; i++) {
+          var fx = i / chordSteps;
+          var yt = 5 * .12 * chord * (0.2969 * Math.sqrt(Math.max(fx, .0001)) - .1260 * fx - .3516 * fx * fx + .2843 * fx * fx * fx - .1015 * fx * fx * fx * fx);
+          var z = (side === 0 ? 1 : -1) * Math.max(.004, yt * thickness / .12);
+          positions.push(lead + (fx - .25) * chord, y, z);
+          uvs.push(fx, fy);
+        }
+      }
+      for (var y0 = 0; y0 < spanSteps; y0++) for (var x0 = 0; x0 < chordSteps; x0++) {
+        var a = offset + y0 * (chordSteps + 1) + x0, b = a + chordSteps + 1;
+        if (side === 0) indices.push(a, a + 1, b, b, a + 1, b + 1);
+        else indices.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    }
+    /* Close the airfoil at its tip and root with narrow end faces. */
+    var geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(indices); geo.computeVertexNormals();
+    return geo;
+  }
+  function wing(g, span, rootChord, tipChord, thick, sweep, x, z, color) {
+    var geo = wingGeometry(span, rootChord, tipChord, thick, sweep);
+    var m = new T.Mesh(geo, material('paint', color)); m.position.set(x || 0, 0, z || 0); g.add(m); return m;
+  }
