@@ -1,5 +1,5 @@
-const CACHE='vestara-v14-quality';
-const SHELL=['./','./index.html','./manifest.webmanifest','./three.min.js','./vehicles3d.js?v=realism-2','./vehicles3d-quality.js?v=quality-3','./world3d.js?v=quality-2','./army.js','./newsimg.js','./portraits.js','./local-ai.js','./icon-192.png','./icon-512.png'];
+const CACHE='vestara-v15-quality';
+const SHELL=['./','./index.html','./manifest.webmanifest','./three.min.js','./vehicles3d.js?v=realism-2','./vehicles3d-quality.js?v=quality-4','./world3d.js?v=quality-2','./army.js','./newsimg.js','./portraits.js','./local-ai.js','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
