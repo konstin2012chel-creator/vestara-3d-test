@@ -168,3 +168,72 @@
     }
     mergeStatic(w); return w;
   }
+  function car(color, era) {
+    era = era || 4;
+    var g = new T.Group(), wheels = [], paint = color || 0x4c5961;
+    var historic = era === 2, military = era === 3, modern = era === 4;
+    var length = historic ? 2.72 : military ? 2.9 : 2.55;
+    var width = historic ? 1.22 : 1.30;
+    var height = modern ? .47 : .53;
+    /* Chassis, pressed-steel body, bonnet and fenders. */
+    rounded(g, length, width, height, .22, paint, -.04, 0, .56, 'paint');
+    rounded(g, .88, width * .94, .24, .12, military ? 0x58634c : paint, .78, 0, .78, 'paint');
+    box(g, length - .28, .10, .12, 0x262a2c, 0, 0, .28, 'steel');
+    box(g, .10, width + .16, .16, 0x33383a, 1.30, 0, .50, 'chrome');
+    box(g, .10, width + .16, .16, 0x33383a, -1.34, 0, .50, 'chrome');
+    /* Cabin, roof and individual glazed openings. */
+    var cabX = historic ? -.18 : military ? -.12 : -.12;
+    rounded(g, historic ? 1.20 : 1.22, width * .86, historic ? .66 : .62, .18, paint, cabX, 0, 1.03, 'paint');
+    rounded(g, historic ? 1.25 : 1.30, width * .92, .075, .12, historic ? 0x34383a : paint, cabX, 0, 1.38, 'paint');
+    box(g, .045, width * .70, .31, 0x49606e, .46, 0, 1.09, 'glass', 0, 0, -.16);
+    box(g, .045, width * .70, .29, 0x49606e, -.77, 0, 1.08, 'glass', 0, 0, .12);
+    [-.43, .14].forEach(function (x) {
+      [-1, 1].forEach(function (s) {
+        box(g, .49, .028, .27, 0x456071, x, s * (width * .437), 1.09, 'glass');
+        box(g, .028, .045, .32, 0x303638, x - .24, s * (width * .45), 1.08, 'rubber');
+        box(g, .028, .045, .32, 0x303638, x + .24, s * (width * .45), 1.08, 'rubber');
+      });
+    });
+    /* A visible cabin: seats, headrests, dashboard and steering wheel. */
+    box(g, 1.05, .92, .055, 0x24282b, -.13, 0, .83, 'interior');
+    [-.43, .28].forEach(function (x) {
+      [-.31, .31].forEach(function (y) {
+        rounded(g, .34, .34, .34, .08, 0x34383b, x, y, .97, 'fabric');
+        rounded(g, .12, .32, .20, .04, 0x292d30, x - .11, y, 1.20, 'fabric');
+      });
+    });
+    box(g, .10, .94, .13, 0x24282b, .52, 0, .91, 'interior');
+    torus(g, .105, .018, 0x171a1c, .45, -.25, 1.05, 'chrome');
+    rod(g, [.45, -.25, 1.05], [.45, -.25, .91], .017, 0x292d30, 'steel');
+    /* Door seams, handles, side mirrors and brightwork. */
+    [-.46, .38].forEach(function (x) {
+      [-1, 1].forEach(function (s) {
+        rod(g, [x, s * .655, .57], [x, s * .655, .91], .009, 0x24282b, 'rubber');
+        box(g, .13, .025, .018, 0xd1d4d4, x + .12, s * .666, .85, 'chrome');
+      });
+    });
+    [-1, 1].forEach(function (s) {
+      rod(g, [.38, s * .63, 1.12], [.52, s * .79, 1.27], .018, 0x343a3d, 'steel');
+      sphere(g, .095, .045, .065, 0x425968, .53, s * .79, 1.28, 'glass');
+    });
+    /* Period-correct front face and lamps. */
+    if (historic) {
+      for (var sl = 0; sl < 8; sl++) box(g, .018, .035, .28, 0x85817a, 1.305, -.19 + sl * .055, .65, 'chrome');
+      cylinder(g, .16, .16, .09, 0x8c8b82, 1.33, -.43, .72, 'x', 'chrome', 32);
+      cylinder(g, .16, .16, .09, 0x8c8b82, 1.33, .43, .72, 'x', 'chrome', 32);
+      [-.45, .45].forEach(function (y) {
+        sphere(g, .075, .12, .11, 0xe9d9a9, 1.37, y, .77, 'lamp');
+        rod(g, [1.15, y, .54], [1.32, y, .60], .018, 0x303438, 'steel');
+      });
+      box(g, .12, 1.18, .24, 0x292d30, -1.35, 0, .62, 'steel');
+    } else {
+      box(g, .025, .54, .23, military ? 0x30372e : 0x252a2d, 1.305, 0, .67, 'rubber');
+      for (var grille = 0; grille < 9; grille++) box(g, .026, .018, .18, 0x92999d, 1.325, -.22 + grille * .055, .68, 'chrome');
+      [-.47, .47].forEach(function (y) {
+        sphere(g, .045, .12, .085, 0xf1dfae, 1.32, y, .76, 'lamp');
+        sphere(g, .035, .09, .055, 0xb52f27, -1.35, y, .72, 'lamp');
+      });
+    }
+    /* Underside exhaust, fuel cap, wheel arches and four independently rotating wheels. */
+    cylinder(g, .035, .035, .55, 0x4d5355, -.90, .51, .34, 'x', 'steel', 12);
+    sphere(g, .045, .035, .025, 0xaaa18d, -.78, .54, .81, 'chrome');
