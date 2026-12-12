@@ -85,6 +85,23 @@ test('repeated instances share static geometry but keep animation nodes independ
   assert.strictEqual(planeB.userData.pr.parent, planeB);
 });
 
+test('railway wheels use steel while road vehicles retain rubber tyres', () => {
+  const train = V.train(4, 0x536b83);
+  const railWheel = train.userData.wh[0];
+  const railMaterials = [];
+  railWheel.traverse(node => { if (node.isMesh) railMaterials.push(node.material.name); });
+  assert.equal(railWheel.userData.wheelMaterial, 'steel');
+  assert.ok(railMaterials.includes('steel'));
+  assert.ok(!railMaterials.includes('rubber'));
+
+  const car = V.car(0x536b83, 4);
+  const roadWheel = car.userData.wh[0];
+  const roadMaterials = [];
+  roadWheel.traverse(node => { if (node.isMesh) roadMaterials.push(node.material.name); });
+  assert.equal(roadWheel.userData.wheelMaterial, 'rubber');
+  assert.ok(roadMaterials.includes('rubber'));
+});
+
 test('historic trains include locomotive, carriages and period-appropriate wheelsets', () => {
   for (const era of [1, 2, 3]) {
     const train = V.train(era, 0x536b83);
