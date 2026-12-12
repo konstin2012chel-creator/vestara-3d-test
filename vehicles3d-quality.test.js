@@ -65,6 +65,26 @@ test('road vehicles are era-aware and retain four independently animated wheels'
   }
 });
 
+test('repeated instances share static geometry but keep animation nodes independent', () => {
+  const first = V.car(0x536b83, 4);
+  const second = V.car(0x536b83, 4);
+  assert.notStrictEqual(first, second);
+  assert.notStrictEqual(first.userData.wh[0], second.userData.wh[0]);
+  assert.strictEqual(first.userData.wh[0].parent, first);
+  assert.strictEqual(second.userData.wh[0].parent, second);
+  const firstStatic = first.children.find(node => node.isMesh);
+  const secondStatic = second.children.find(node => node.isMesh);
+  assert.ok(firstStatic && secondStatic);
+  assert.strictEqual(firstStatic.geometry, secondStatic.geometry);
+  assert.strictEqual(firstStatic.material, secondStatic.material);
+
+  const planeA = V.plane(1, 'f', 0x667755);
+  const planeB = V.plane(1, 'f', 0x667755);
+  assert.notStrictEqual(planeA.userData.pr, planeB.userData.pr);
+  assert.strictEqual(planeA.userData.pr.parent, planeA);
+  assert.strictEqual(planeB.userData.pr.parent, planeB);
+});
+
 test('historic trains include locomotive, carriages and period-appropriate wheelsets', () => {
   for (const era of [1, 2, 3]) {
     const train = V.train(era, 0x536b83);
