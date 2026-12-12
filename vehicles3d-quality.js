@@ -576,3 +576,50 @@
     return { level: 'high-detail-procedural', rendererTarget: 'Three.js r149', materials: 'MeshStandardMaterial where available', externalAssetsRequired: false };
   };
 })();
+    } else {
+      var transport = kind === 'c', jetLength = transport ? 14.5 : 10.2, jetSpan = transport ? 9.3 : 7.0;
+      cylinder(g, transport ? .55 : .39, transport ? .66 : .48, jetLength, transport ? 0xdde1e3 : c, 0, 0, .92, 'x', 'paint', 48);
+      sphere(g, .52, .52, .52, transport ? 0xe8ebed : c, jetLength / 2, 0, .92, 'paint');
+      wing(g, jetSpan, transport ? 3.0 : 2.8, transport ? 1.0 : .72, .28, transport ? 1.2 : 1.7, -.15, .82, transport ? 0xdde1e3 : c);
+      wing(g, 3.4, 1.1, .54, .18, .45, -jetLength / 2 + .8, 1.02, c);
+      /* Cockpit canopy, frames, intake lips and engine nozzles. */
+      sphere(g, transport ? .60 : .68, transport ? .36 : .40, .40, 0x29495d, transport ? 1.2 : -.62, 0, 1.19, 'glass');
+      for (var frame = 0; frame < 3; frame++) {
+        rod(g, [transport ? .75 : -.98 + frame * .30, -.28, 1.20], [transport ? .75 : -.98 + frame * .30, .28, 1.20], .018, 0x9aa5aa, 'chrome');
+      }
+      if (!transport) {
+        [-1, 1].forEach(function (s3) {
+          cylinder(g, .31, .39, 1.25, 0x343b40, -.25, s3 * 1.35, .58, 'x', 'steel', 32);
+          cylinder(g, .27, .27, .18, 0x171b1e, .40, s3 * 1.35, .58, 'x', 'rubber', 32);
+          sphere(g, .065, .065, .065, 0xf3f0d7, 3.3, s3 * 2.4, .72, 'lamp');
+        });
+      } else {
+        [-1, 1].forEach(function (s4) {
+          cylinder(g, .43, .48, 1.85, 0x596168, -.45, s4 * 2.6, .48, 'x', 'steel', 36);
+          cylinder(g, .36, .36, .20, 0x1b2024, .52, s4 * 2.6, .48, 'x', 'rubber', 36);
+        });
+      }
+      [-1, 1].forEach(function (s5) {
+        rod(g, [1.25, s5 * 1.4, .62], [1.25, s5 * 1.4, .12], .035, 0x2a3034, 'steel');
+        rod(g, [1.25, s5 * 1.4, .12], [2.05, s5 * 1.4, .12], .026, 0x2a3034, 'steel');
+        cylinder(g, .18, .18, .14, 0x1c2022, 1.25, s5 * 1.4, .12, 'y', 'rubber', 24);
+        sphere(g, .07, .06, .055, s5 > 0 ? 0xff3333 : 0x39a9ff, .2, s5 * (jetSpan * .48), .83, 'lamp');
+      });
+      /* Vertical tail and horizontal stabilizers. */
+      var fin = wingGeometry(2.2, 1.65, .55, .19, .65);
+      var fm = new T.Mesh(fin, material('paint', c)); fm.rotation.x = PI / 2; fm.position.set(-jetLength * .32, 0, .95); g.add(fm);
+      g.userData.wingspan = jetSpan;
+    }
+    g.userData.pr = pr;
+    mergeStatic(g);
+    return g;
+  }
+
+  /* Keep the established entry points and add the era argument as an optional extension. */
+  V.car = car;
+  V.train = train;
+  V.plane = plane;
+  V.qualityInfo = function () {
+    return { level: 'high-detail-procedural', rendererTarget: 'Three.js r149', materials: 'MeshStandardMaterial where available', externalAssetsRequired: false };
+  };
+})();
